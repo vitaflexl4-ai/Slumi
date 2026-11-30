@@ -60,6 +60,8 @@ The migration files are ordered:
 1. `supabase/migrations/0001_init.sql`
 2. `supabase/migrations/0002_ranks.sql`
 3. `supabase/migrations/0003_faith.sql`
+4. `supabase/migrations/0004_harden_contributions.sql`
+5. `supabase/migrations/0005_restrict_contribution_edits.sql`
 
 **Important:** These SQL files are written source, not proof that the schema has been applied or tested against the production Supabase project. Review them and test them in a separate development project before applying them to production.
 
@@ -110,4 +112,4 @@ The repository source and a successful frontend build do not by themselves estab
 - Achievement email idempotency and recipient-level retries
 - Cloudflare build environment and deployed runtime behavior
 
-See [BUILD_BRIEF.md](./BUILD_BRIEF.md) for product rules and the intended test cases.
+See [AUDIT_NOTES.md](./AUDIT_NOTES.md) and [BUILD_BRIEF.md](./BUILD_BRIEF.md) for release gates, product rules, and intended test cases.
