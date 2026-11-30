@@ -2,17 +2,21 @@
 
 Paste this into a Claude Code session (claude.ai/code, or the Code tab in the Claude iPad app) with a GitHub repo connected.
 
-## What exists
-- `pairva_schema.sql` — base schema, Row Level Security, audit log, `safe_to_spend()` (the product was first called PAIRVA; the name is now **SLUMI**, so rename user-facing text).
-- `slumi_ranks.sql` — nine ranks per goal, achievements, email notification logs, rank trigger, retry queue.
-- `send-achievement-emails.ts` — Supabase Edge Function (Resend) that sends one email per recipient, retrying only failures.
-- `pairva.html` — working single-file prototype (local storage only). Use it as the UX reference: tabs Home / Ledger / Budgets / Goals / Setup, dark charcoal + champagne gold, mobile- and iPad-first.
+## What exists in this repository
+- `app/` and `components/` — Next.js client app with Home, Ledger, Budgets, Goals, Setup, and Faith screens.
+- `supabase/migrations/0001_init.sql` — initial schema, Row Level Security, audit log, and `safe_to_spend()`.
+- `supabase/migrations/0002_ranks.sql` — nine ranks per goal, achievements, email notification logs, rank trigger, and retry queue.
+- `supabase/migrations/0003_faith.sql` — Faith categories, verses, favorites, views, and Financial Foundation tables.
+- `supabase/functions/send-achievement-emails/index.ts` — Supabase Edge Function source using Resend. Its presence does not prove deployment or successful delivery.
+- `supabase/seed_verses_web.sql` — current WEB verse seed draft; it currently references category IDs that are not inserted by the migration and must not be run until fixed.
+- `lib/money.ts`, `lib/ranks.ts`, and `lib/useSpace.ts` — client-side helpers and shared-space context.
+- The current app has sign-in and password recovery. Public sign-up, invitation flow, welcome emails, and Excel export are not implemented in the tracked source.
 
 ## Build
 Next.js + TypeScript + Tailwind, Supabase Auth and Postgres, deployed on Cloudflare Pages.
 
-1. Create a Supabase project. Run `pairva_schema.sql`, then `slumi_ranks.sql`. Turn off public sign-ups, add the two users, run the seed block (section 7 of the first file).
-2. Scaffold the app and port the prototype screens, reading and writing only through Supabase with the logged-in user's session (never the service-role key in the browser).
+1. Create a Supabase project. Run `supabase/migrations/0001_init.sql`, `0002_ranks.sql`, and `0003_faith.sql` in order. Create the two user accounts privately in Supabase Auth, keep public sign-ups disabled, and adapt the setup SQL block in section 7 of `0001_init.sql` to create their profiles and shared space.
+2. Continue from the existing Next.js app. Read and write through Supabase with the logged-in user's session; never expose the service-role key in the browser. Preserve the existing Supabase/Postgres backend structure.
 3. Goals screen: nine-rank ladder, progress bar, deposit / withdraw / correct (insert signed `goal_contributions` rows; never edit or delete), achievement history from `achievements`, per-recipient email status from `email_notification_logs`.
 4. Settings: each user saves their own email into `notification_recipients`; exchange rate into `exchange_rates`.
 5. Deploy the Edge Function. Secrets: `RESEND_API_KEY`, `MAIL_FROM` (verified sender), `WEBHOOK_SECRET`. Add a Database Webhook on INSERT to `email_notification_logs` plus a 5-minute schedule for retries, both sending header `x-webhook-secret`.
@@ -31,4 +35,4 @@ The spec names Excel as the backend. Concurrent writes to a workbook are the mai
 - HTG/USD: stored rates are never rewritten; missing rate shows "incomplete", not a number.
 
 ## Honest limits
-Nothing here has been executed. Do not claim it works until the tests above pass against a real Supabase project.
+The repository's GitHub CI build is not a substitute for running migrations or the tests above against the intended Supabase project. Do not claim financial calculations, RLS, rank progression, email delivery, or live data flows work until those checks pass. The Faith verse seed also needs its category rows and translation labels corrected before use. The current source does not yet implement public sign-up, invitations, welcome emails, or Excel export.
