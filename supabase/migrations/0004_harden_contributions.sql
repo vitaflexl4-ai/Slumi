@@ -16,8 +16,10 @@ as $$
 declare
   g savings_goals;
   bal numeric;
+  exclude_id uuid := null;
 begin
   if tg_op = 'UPDATE' then
+    exclude_id := old.id;
     -- Ledger entries are immutable in identity and ownership. Corrections should
     -- be new signed rows, not edits that move an entry to another goal/user.
     if new.goal_id is distinct from old.goal_id
@@ -46,7 +48,7 @@ begin
     from goal_contributions
    where goal_id = new.goal_id
      and deleted_at is null
-     and (tg_op <> 'UPDATE' or id <> old.id);
+     and (exclude_id is null or id <> exclude_id);
 
   if new.deleted_at is null then
     bal := bal + new.amount;
